@@ -1,0 +1,197 @@
+<svg width="100%" viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080510" />
+      <stop offset="50%" stop-color="#110a21" />
+      <stop offset="100%" stop-color="#090612" />
+    </linearGradient>
+
+    
+    <linearGradient id="purpleLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="50%" stop-color="#7c3aed" />
+      <stop offset="100%" stop-color="#4c1d95" />
+    </linearGradient>
+
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.35" />
+      <stop offset="50%" stop-color="#4c1d95" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#2e1065" stop-opacity="0.45" />
+    </linearGradient>
+
+    
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#7c3aed" stroke-opacity="0.06" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <style>
+    .title { font-family: 'Segoe UI', Ubuntu, sans-serif; font-weight: 800; letter-spacing: 2.5px; }
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', monospace; }
+
+    @keyframes attack1 {
+      0%   { transform: translateX(0px); opacity: 0; }
+      15%  { opacity: 0.9; }
+      75%  { transform: translateX(135px); opacity: 0.9; }
+      85%  { transform: translateX(142px); opacity: 0; }
+      100% { transform: translateX(0px); opacity: 0; }
+    }
+    @keyframes attack2 {
+      0%   { transform: translateX(0px); opacity: 0; }
+      25%  { opacity: 0.9; }
+      80%  { transform: translateX(135px); opacity: 0.9; }
+      90%  { transform: translateX(142px); opacity: 0; }
+      100% { transform: translateX(0px); opacity: 0; }
+    }
+    @keyframes shieldPulse {
+      0%, 100% { opacity: 0.7; }
+      50%      { opacity: 1; }
+    }
+    @keyframes impactWave {
+      0%, 65%  { r: 4; opacity: 0; }
+      75%      { r: 10; opacity: 0.7; }
+      100%     { r: 24; opacity: 0; }
+    }
+    @keyframes blinkSoft {
+      0%, 100% { opacity: 0.9; }
+      50%      { opacity: 0.25; }
+    }
+    @keyframes cursorBlink {
+      0%, 49%  { opacity: 0.9; }
+      50%, 100%{ opacity: 0; }
+    }
+
+    .pkt1 { animation: attack1 2.4s linear infinite; }
+    .pkt2 { animation: attack2 2.4s linear infinite 0.8s; }
+    .pkt3 { animation: attack1 2.4s linear infinite 1.6s; }
+    .shield-anim { animation: shieldPulse 2.4s ease-in-out infinite; }
+    .impact1 { animation: impactWave 2.4s ease-out infinite; }
+    .impact2 { animation: impactWave 2.4s ease-out infinite 0.8s; }
+    .led-1 { animation: blinkSoft 1.8s infinite; }
+    .led-2 { animation: blinkSoft 2.2s infinite 0.6s; }
+    .cursor { animation: cursorBlink 1s infinite; }
+  </style>
+
+  
+  <rect width="900" height="340" rx="14" fill="url(#bg)" />
+  <rect width="900" height="340" rx="14" fill="url(#grid)" />
+  <rect x="2" y="2" width="896" height="336" rx="12" fill="none" stroke="#4c1d95" stroke-width="1.5" />
+
+  
+
+  
+  <text x="36" y="64" fill="#ede9fe" font-size="30" class="title">MONITOR THE SITUATION</text>
+  <rect x="36" y="75" width="420" height="2.5" rx="2" fill="url(#purpleLine)" />
+  <text x="36" y="100" fill="#a78bfa" font-size="13" class="mono">SOC L1 LIVE DETECTION • IT HEALTH • UFW HARDENING</text>
+
+  
+  <rect x="36" y="116" width="118" height="24" rx="5" fill="#1a1033" stroke="#6d28d9" stroke-width="1" />
+  <text x="46" y="132" fill="#ddd6fe" font-size="11" class="mono" font-weight="bold">● SHIELD ACTIVE</text>
+
+  <rect x="164" y="116" width="128" height="24" rx="5" fill="#140c26" stroke="#4c1d95" stroke-width="1" />
+  <text x="174" y="132" fill="#c4b5fd" font-size="11" class="mono" font-weight="bold">MITRE T1110 / T1046</text>
+
+  <rect x="302" y="116" width="122" height="24" rx="5" fill="#140c26" stroke="#4c1d95" stroke-width="1" />
+  <text x="313" y="132" fill="#c4b5fd" font-size="11" class="mono" font-weight="bold">UBUNTU LTS LAB</text>
+
+  
+  <g transform="translate(500, 22)">
+    
+    <text x="0" y="18" fill="#8b5cf6" font-size="10" class="mono" font-weight="bold">KALI PURPLE</text>
+    <text x="0" y="31" fill="#6d28d9" font-size="9" class="mono">SSH BRUTE FORCE</text>
+
+    
+    <rect x="8" y="42" width="52" height="68" rx="6" fill="#120924" stroke="#5b21b6" stroke-width="1.5" />
+    <text x="17" y="68" fill="#8b5cf6" font-size="16" class="mono" font-weight="bold">&gt;_</text>
+    <text x="13" y="92" fill="#7c3aed" font-size="8" class="mono">ATTACK</text>
+
+    
+    <line x1="65" y1="58" x2="210" y2="58" stroke="#4c1d95" stroke-opacity="0.45" stroke-dasharray="4 4" />
+    <line x1="65" y1="76" x2="210" y2="76" stroke="#4c1d95" stroke-opacity="0.45" stroke-dasharray="4 4" />
+    <line x1="65" y1="94" x2="210" y2="94" stroke="#4c1d95" stroke-opacity="0.45" stroke-dasharray="4 4" />
+
+    
+    <g class="pkt1">
+      <rect x="65" y="54" width="18" height="6" rx="3" fill="#6d28d9" />
+    </g>
+    <g class="pkt2">
+      <rect x="65" y="72" width="22" height="6" rx="3" fill="#5b21b6" />
+    </g>
+    <g class="pkt3">
+      <rect x="65" y="90" width="16" height="6" rx="3" fill="#6d28d9" />
+    </g>
+
+    
+    <circle cx="212" cy="58" r="6" fill="none" stroke="#a78bfa" stroke-width="1.5" class="impact1" />
+    <circle cx="212" cy="76" r="6" fill="none" stroke="#8b5cf6" stroke-width="1.5" class="impact2" />
+
+    
+    <g class="shield-anim" transform="translate(205, 22)" filter="url(#softGlow)">
+      <path d="M 10 0 Q -12 54 10 108" fill="none" stroke="#8b5cf6" stroke-width="3" />
+      <path d="M 18 6 Q 0 54 18 102" fill="none" stroke="#5b21b6" stroke-width="1.5" stroke-dasharray="5 3" />
+      <path d="M 38 26 L 62 36 V 58 C 62 76 50 88 38 94 C 26 88 14 76 14 58 V 36 Z" fill="url(#shieldGrad)" stroke="#c4b5fd" stroke-width="2" />
+      <path d="M 29 59 L 36 66 L 48 50" fill="none" stroke="#ede9fe" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+
+    
+    <g transform="translate(285, 28)">
+      <text x="6" y="-8" fill="#c4b5fd" font-size="10" class="mono" font-weight="bold">mts-server</text>
+      <rect x="0" y="0" width="84" height="98" rx="7" fill="#120924" stroke="#6d28d9" stroke-width="1.5" />
+      
+      <rect x="8" y="10" width="68" height="20" rx="3" fill="#1b1033" stroke="#4c1d95" stroke-width="1" />
+      <circle cx="17" cy="20" r="2.8" fill="#c4b5fd" class="led-1" />
+      <circle cx="27" cy="20" r="2.8" fill="#6d28d9" class="led-2" />
+      <line x1="38" y1="20" x2="68" y2="20" stroke="#3b1764" stroke-width="2" />
+      
+      <rect x="8" y="38" width="68" height="20" rx="3" fill="#1b1033" stroke="#4c1d95" stroke-width="1" />
+      <circle cx="17" cy="48" r="2.8" fill="#c4b5fd" class="led-1" />
+      <circle cx="27" cy="48" r="2.8" fill="#7c3aed" class="led-2" />
+      <line x1="38" y1="48" x2="68" y2="48" stroke="#3b1764" stroke-width="2" />
+      
+      <rect x="8" y="66" width="68" height="20" rx="3" fill="#1b1033" stroke="#4c1d95" stroke-width="1" />
+      <circle cx="17" cy="76" r="2.8" fill="#c4b5fd" class="led-1" />
+      <circle cx="27" cy="76" r="2.8" fill="#6d28d9" class="led-2" />
+      <line x1="38" y1="76" x2="68" y2="76" stroke="#3b1764" stroke-width="2" />
+    </g>
+  </g>
+
+  
+  <g transform="translate(36, 162)">
+    <rect width="828" height="156" rx="10" fill="#06040c" stroke="#4c1d95" stroke-width="1.5" />
+    
+    <rect width="828" height="26" rx="10" fill="#140c26" />
+    <rect y="16" width="828" height="10" fill="#140c26" />
+    <circle cx="18" cy="13" r="4" fill="#4c1d95" />
+    <circle cx="34" cy="13" r="4" fill="#6d28d9" />
+    <circle cx="50" cy="13" r="4" fill="#8b5cf6" />
+    <text x="70" y="17" fill="#a78bfa" font-size="11" class="mono">socadmin@mts-server: ~/monitor-the-situation — sudo venv/bin/python3 src/main.py</text>
+
+    
+    <text x="16" y="48" fill="#c4b5fd" font-size="12" class="mono" font-weight="bold">[IT-HEALTH]</text>
+    <text x="108" y="48" fill="#ddd6fe" font-size="12" class="mono">CPU/RAM/Disk: OK  |  systemd: ssh.socket [ACTIVE]  |  ufw [ACTIVE]</text>
+
+    <text x="16" y="72" fill="#8b5cf6" font-size="12" class="mono" font-weight="bold">[SOC-L1]   </text>
+    <text x="108" y="72" fill="#c4b5fd" font-size="12" class="mono">/var/log/auth.log -&gt; ALERT: MITRE T1110 (SSH Brute Force Detected)</text>
+
+    <text x="16" y="96" fill="#a78bfa" font-size="12" class="mono" font-weight="bold">[RESPONDER]</text>
+    <text x="108" y="96" fill="#ddd6fe" font-size="12" class="mono">Allowlist Verified -&gt; EXEC: ufw insert 1 deny from &lt;ATTACKER_IP&gt; [SHIELDED]</text>
+
+    <text x="16" y="120" fill="#7c3aed" font-size="12" class="mono" font-weight="bold">[ROADMAP]  </text>
+    <text x="108" y="120" fill="#a78bfa" font-size="12" class="mono">OSINT: AbuseIPDB API  |  Export: logs/incidents.json  |  Scan: MITRE T1046</text>
+
+    
+    <text x="16" y="144" fill="#8b5cf6" font-size="12" class="mono" font-weight="bold">mts-soc@live:~$</text>
+    <text x="132" y="144" fill="#7c3aed" font-size="12" class="mono">monitoring_situation --mode=realtime --shield=on</text>
+    <rect x="492" y="133" width="8" height="13" fill="#a78bfa" class="cursor" />
+  </g>
+</svg>
