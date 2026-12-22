@@ -38,7 +38,7 @@ Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `B
 ### Quickstart
 
 ```bash
-git clone [https://github.com/gutierrezsebasg/monitor-the-situation.git](https://github.com/gutierrezsebasg/monitor-the-situation.git)
+git clone https://github.com/gutierrezsebasg/monitor-the-situation.git
 cd monitor-the-situation
 python3 -m venv venv
 source venv/bin/activate
