@@ -1,0 +1,233 @@
+<svg width="100%" viewBox="0 0 860 510" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    
+    <clipPath id="typeClip">
+      <rect x="44" y="46" width="175" height="18" class="typing-rect" />
+    </clipPath>
+  </defs>
+
+  <style>
+    .mono { font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Escritura paso a paso (23 caracteres: "ssh hacker@192.168.1.19") */
+    @keyframes typeCmd {
+      0%, 5%    { transform: translateX(-175px); }
+      25%, 94%  { transform: translateX(0px); }
+      95%, 100% { transform: translateX(-175px); }
+    }
+
+    /* Aparición de respuestas SSH en bucle de 10s */
+    @keyframes showStep1 {
+      0%, 28%   { opacity: 0; }
+      29%, 94%  { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+    @keyframes showStep2 {
+      0%, 42%   { opacity: 0; }
+      43%, 94%  { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+    @keyframes showStep3 {
+      0%, 56%   { opacity: 0; }
+      57%, 94%  { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+    @keyframes showFinalPrompt {
+      0%, 60%   { opacity: 0; }
+      61%, 94%  { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+
+    /* Contador de Intentos: 5 -&gt; 6 (tras fallo 1) -&gt; 7 (tras fallo 2) */
+    @keyframes count5 {
+      0%, 33%   { opacity: 1; }
+      34%, 94%  { opacity: 0; }
+      95%, 100% { opacity: 1; }
+    }
+    @keyframes count6 {
+      0%, 33%   { opacity: 0; }
+      34%, 47%  { opacity: 1; }
+      48%, 100% { opacity: 0; }
+    }
+    @keyframes count7 {
+      0%, 47%   { opacity: 0; }
+      48%, 94%  { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+
+    /* Fluctuación constante de CPU y RAM (ciclo de 4s) */
+    @keyframes metric1 {
+      0%, 24%   { opacity: 1; }
+      25%, 100% { opacity: 0; }
+    }
+    @keyframes metric2 {
+      0%, 24%   { opacity: 0; }
+      25%, 49%  { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes metric3 {
+      0%, 49%   { opacity: 0; }
+      50%, 74%  { opacity: 1; }
+      75%, 100% { opacity: 0; }
+    }
+    @keyframes metric4 {
+      0%, 74%   { opacity: 0; }
+      75%, 100% { opacity: 1; }
+    }
+
+    @keyframes blink {
+      0%, 49%   { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .typing-rect { animation: typeCmd 10s steps(23, end) infinite; }
+
+    .s1 { animation: showStep1 10s linear infinite; }
+    .s2 { animation: showStep2 10s linear infinite; }
+    .s3 { animation: showStep3 10s linear infinite; }
+    .s4 { animation: showFinalPrompt 10s linear infinite; }
+
+    .c5 { animation: count5 10s linear infinite; }
+    .c6 { animation: count6 10s linear infinite; }
+    .c7 { animation: count7 10s linear infinite; }
+
+    .m1 { animation: metric1 4s linear infinite; }
+    .m2 { animation: metric2 4s linear infinite; }
+    .m3 { animation: metric3 4s linear infinite; }
+    .m4 { animation: metric4 4s linear infinite; }
+
+    .cur { animation: blink 0.9s infinite; }
+  </style>
+
+  
+  <rect width="860" height="510" rx="8" fill="#0d1117" />
+
+  
+  <g transform="translate(16, 14)">
+    <rect width="828" height="292" rx="8" fill="#1e222a" stroke="#30363d" stroke-width="1" />
+    <rect width="828" height="26" rx="8" fill="#161920" />
+    <rect y="18" width="828" height="8" fill="#161920" />
+    <circle cx="16" cy="13" r="4" fill="#4b5563" />
+    <circle cx="30" cy="13" r="4" fill="#4b5563" />
+    <circle cx="44" cy="13" r="4" fill="#9333ea" />
+    <text x="414" y="17" text-anchor="middle" fill="#9ca3af" font-size="11" class="mono">socadmin@mts-server: ~/monitor-the-situation</text>
+
+    
+    <rect x="14" y="38" width="800" height="240" rx="2" fill="none" stroke="#a855f7" stroke-width="1.2" />
+    <rect x="264" y="31" width="300" height="14" fill="#1e222a" />
+    <text x="414" y="42" text-anchor="middle" fill="#38bdf8" font-size="12" class="mono" font-weight="bold">MONITOR THE SITUATION - SOC L1 LIVE</text>
+    <text x="414" y="58" text-anchor="middle" fill="#e5e7eb" font-size="11" class="mono" font-style="italic">IT Health Monitor - mts-server</text>
+
+    
+    <g transform="translate(26, 68)">
+      <rect width="776" height="106" fill="none" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="0" y1="26" x2="776" y2="26" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="360" y1="0" x2="360" y2="106" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="636" y1="0" x2="636" y2="106" stroke="#cbd5e1" stroke-width="1" />
+
+      <text x="10" y="17" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">Componente</text>
+      <text x="498" y="17" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">Valor / Estado</text>
+      <text x="706" y="17" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">Estado</text>
+
+      
+      <text x="10" y="42" fill="#38bdf8" font-size="11.5" class="mono">CPU</text>
+      <text x="498" y="42" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m1">1.4%</text>
+      <text x="498" y="42" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m2">2.1%</text>
+      <text x="498" y="42" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m3">1.8%</text>
+      <text x="498" y="42" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m4">2.4%</text>
+      <text x="706" y="42" text-anchor="middle" fill="#22c55e" font-size="11.5" class="mono" font-weight="bold">OK</text>
+
+      
+      <text x="10" y="57" fill="#38bdf8" font-size="11.5" class="mono">RAM</text>
+      <text x="498" y="57" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m1">27.8%</text>
+      <text x="498" y="57" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m2">27.9%</text>
+      <text x="498" y="57" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m3">27.6%</text>
+      <text x="498" y="57" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono m4">28.1%</text>
+      <text x="706" y="57" text-anchor="middle" fill="#22c55e" font-size="11.5" class="mono" font-weight="bold">OK</text>
+
+      <text x="10" y="72" fill="#38bdf8" font-size="11.5" class="mono">Disco (/)</text>
+      <text x="498" y="72" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono">53.6%</text>
+      <text x="706" y="72" text-anchor="middle" fill="#22c55e" font-size="11.5" class="mono" font-weight="bold">OK</text>
+
+      <text x="10" y="87" fill="#38bdf8" font-size="11.5" class="mono">Servicio: ssh.socket</text>
+      <text x="498" y="87" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono">active</text>
+      <text x="706" y="87" text-anchor="middle" fill="#22c55e" font-size="11.5" class="mono" font-weight="bold">OK</text>
+
+      <text x="10" y="101" fill="#38bdf8" font-size="11.5" class="mono">Servicio: ufw</text>
+      <text x="498" y="101" text-anchor="middle" fill="#e5e7eb" font-size="11.5" class="mono">active</text>
+      <text x="706" y="101" text-anchor="middle" fill="#22c55e" font-size="11.5" class="mono" font-weight="bold">OK</text>
+    </g>
+
+    
+    <text x="414" y="194" text-anchor="middle" fill="#e5e7eb" font-size="11" class="mono" font-style="italic">SOC L1 - Alertas en Vivo</text>
+
+    
+    <g transform="translate(26, 204)">
+      <rect width="776" height="58" fill="none" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="0" y1="26" x2="776" y2="26" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="164" y1="0" x2="164" y2="58" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="278" y1="0" x2="278" y2="58" stroke="#cbd5e1" stroke-width="1" />
+      <line x1="504" y1="0" x2="504" y2="58" stroke="#cbd5e1" stroke-width="1" />
+
+      <text x="10" y="17" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">IP Atacante</text>
+      <text x="221" y="17" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">Intentos</text>
+      <text x="391" y="17" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">MITRE ATT&amp;CK</text>
+      <text x="640" y="17" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono" font-weight="bold">Acción / Defensa</text>
+
+      
+      <text x="10" y="46" fill="#ef4444" font-size="11.5" class="mono" font-weight="bold">192.168.1.16</text>
+
+      
+      <text x="221" y="46" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono c5">5</text>
+      <text x="221" y="46" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono c6">6</text>
+      <text x="221" y="46" text-anchor="middle" fill="#ffffff" font-size="11.5" class="mono c7" font-weight="bold">7</text>
+
+      <text x="290" y="46" fill="#eab308" font-size="11.5" class="mono">T1110 - Brute Force</text>
+      <text x="640" y="46" text-anchor="middle" fill="#c084fc" font-size="11.5" class="mono" font-weight="bold">SIMULADO (auto_block off)</text>
+    </g>
+  </g>
+
+  
+  <g transform="translate(46, 320)">
+    <rect width="768" height="174" rx="8" fill="#1e222a" stroke="#30363d" stroke-width="1" />
+    <rect width="768" height="24" rx="8" fill="#161920" />
+    <rect y="16" width="768" height="8" fill="#161920" />
+    <circle cx="16" cy="12" r="3.8" fill="#4b5563" />
+    <circle cx="29" cy="12" r="3.8" fill="#4b5563" />
+    <circle cx="42" cy="12" r="3.8" fill="#9333ea" />
+    <text x="384" y="16" text-anchor="middle" fill="#d1d5db" font-size="11" class="mono" font-weight="bold">kali@kali: ~</text>
+
+    
+    <text x="14" y="44" font-size="11.5" class="mono">
+      <tspan fill="#22c55e">┌──(</tspan><tspan fill="#3b82f6" font-weight="bold">kali㉿kali</tspan><tspan fill="#22c55e">)-[</tspan><tspan fill="#e5e7eb">~</tspan><tspan fill="#22c55e">]</tspan>
+    </text>
+    <text x="14" y="59" font-size="11.5" class="mono">
+      <tspan fill="#22c55e">└─</tspan><tspan fill="#3b82f6" font-weight="bold">$ </tspan>
+    </text>
+    <g clip-path="url(#typeClip)">
+      <text x="44" y="59" font-size="11.5" class="mono">
+        <tspan fill="#38bdf8">ssh </tspan><tspan fill="#e5e7eb">hacker@192.168.1.19</tspan>
+      </text>
+    </g>
+
+    
+    <text x="14" y="75" fill="#d1d5db" font-size="11.5" class="mono s1">hacker@192.168.1.19's password:</text>
+    <text x="14" y="90" fill="#d1d5db" font-size="11.5" class="mono s1">Permission denied, please try again.</text>
+
+    <text x="14" y="105" fill="#d1d5db" font-size="11.5" class="mono s2">hacker@192.168.1.19's password:</text>
+    <text x="14" y="120" fill="#d1d5db" font-size="11.5" class="mono s2">Permission denied, please try again.</text>
+
+    <text x="14" y="135" fill="#d1d5db" font-size="11.5" class="mono s3">hacker@192.168.1.19: Permission denied (publickey,password).</text>
+
+    
+    <g class="s4">
+      <text x="14" y="153" font-size="11.5" class="mono">
+        <tspan fill="#22c55e">┌──(</tspan><tspan fill="#3b82f6" font-weight="bold">kali㉿kali</tspan><tspan fill="#22c55e">)-[</tspan><tspan fill="#e5e7eb">~</tspan><tspan fill="#22c55e">]</tspan>
+      </text>
+      <text x="14" y="167" font-size="11.5" class="mono">
+        <tspan fill="#22c55e">└─</tspan><tspan fill="#3b82f6" font-weight="bold">$ </tspan>
+      </text>
+      <rect x="44" y="156" width="7" height="12" fill="#e5e7eb" class="cur" />
+    </g>
+  </g>
+</svg>
