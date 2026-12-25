@@ -7,9 +7,10 @@ monitor:
 soc:
   auth_log_path: /var/log/auth.log
   failed_attempts_threshold: 5
+  ufw_log_path: /var/log/ufw.log
+  port_scan_threshold: 10
 
 responder:
-  auto_block: false
+  auto_block: true
   allowlist:
     - 127.0.0.1
-    - 192.168.1.10
