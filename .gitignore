@@ -1,18 +1,6 @@
-# Entorno virtual y caché de Python
 venv/
 __pycache__/
-*.py[cod]
-*.egg-info/
-
-# Logs locales e incidentes
-logs/
-*.log
-
-# Secretos y variables de entorno (Fase 3 y 4)
+*.pyc
+logs/incidents.db
+logs/incidents.json
 .env
-config/secrets.yaml
-
-# Sistema operativo / IDE
-.DS_Store
-.vscode/
-.idea/
