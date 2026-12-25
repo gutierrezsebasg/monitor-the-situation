@@ -7,8 +7,11 @@ from rich.panel import Panel
 from rich.table import Table
 
 from it_health import get_system_health
-from soc_detector import detect_ssh_bruteforce
+from soc_detector import detect_ssh_bruteforce, detect_port_scan
 from responder import Responder
+from incident_logger import IncidentLogger
+from osint_enrichment import OSINTEnricher
+from report_generator import ReportGenerator
 
 CONFIG_PATH = Path(__file__).resolve().parent.parent / "config" / "config.yaml"
 
@@ -18,8 +21,14 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
-def build_dashboard(health: dict, alerts: list[dict], responder: Responder) -> Panel:
-    # Tabla 1: Salud TI
+def build_dashboard(
+    health: dict,
+    alerts: list[dict],
+    responder: Responder,
+    logger: IncidentLogger,
+    osint_enricher: OSINTEnricher,
+    reporter: ReportGenerator,
+) -> Panel:
     health_table = Table(
         title=f"IT Health Monitor - {health['hostname']}",
         expand=True,
@@ -40,22 +49,38 @@ def build_dashboard(health: dict, alerts: list[dict], responder: Responder) -> P
         badge = "[bold green]OK[/bold green]" if state == "active" else "[bold red]DOWN[/bold red]"
         health_table.add_row(f"Servicio: {svc}", state, badge)
 
-    # Tabla 2: Alertas SOC L1
     soc_table = Table(
         title="SOC L1 - Alertas en Vivo",
         expand=True,
         header_style="bold white",
     )
     soc_table.add_column("IP Atacante", style="bold red")
-    soc_table.add_column("Intentos", justify="center")
+    soc_table.add_column("Eventos", justify="center")
     soc_table.add_column("MITRE ATT&CK", style="yellow")
+    soc_table.add_column("OSINT", style="cyan")
     soc_table.add_column("Acción / Defensa", justify="center")
 
     if not alerts:
-        soc_table.add_row("-", "0", "Sin amenazas detectadas", "[green]MONITOREANDO[/green]")
+        soc_table.add_row("-", "0", "Sin amenazas detectadas", "-", "[green]MONITOREANDO[/green]")
     else:
         for alert in alerts:
             action = responder.handle_threat(alert["ip"])
+            osint = osint_enricher.enrich_ip(alert["ip"])
+            logger.log_incident(
+                ip=alert["ip"],
+                attempts=alert["attempts"],
+                mitre=alert["mitre"],
+                action=action,
+            )
+            reporter.generate_report(
+                hostname=health["hostname"],
+                ip=alert["ip"],
+                attempts=alert["attempts"],
+                mitre=alert["mitre"],
+                action=action,
+                osint=osint,
+            )
+
             if action == "ALLOWLISTED":
                 action_styled = f"[cyan]{action}[/cyan]"
             elif action.startswith("SIMULADO"):
@@ -69,6 +94,7 @@ def build_dashboard(health: dict, alerts: list[dict], responder: Responder) -> P
                 alert["ip"],
                 str(alert["attempts"]),
                 alert["mitre"],
+                osint["scope"],
                 action_styled,
             )
 
@@ -85,19 +111,28 @@ def main() -> None:
     services = cfg["monitor"].get("services", ["ssh.socket", "ufw"])
     log_path = cfg["soc"].get("auth_log_path", "/var/log/auth.log")
     threshold = cfg["soc"].get("failed_attempts_threshold", 5)
+    ufw_log_path = cfg["soc"].get("ufw_log_path", "/var/log/ufw.log")
+    port_threshold = cfg["soc"].get("port_scan_threshold", 10)
 
     responder = Responder(
         auto_block=cfg["responder"].get("auto_block", False),
         allowlist=cfg["responder"].get("allowlist", []),
     )
+    logger = IncidentLogger()
+    osint_enricher = OSINTEnricher()
+    reporter = ReportGenerator()
 
     console = Console()
     try:
         with Live(console=console, refresh_per_second=1) as live:
             while True:
                 health = get_system_health(services)
-                alerts = detect_ssh_bruteforce(log_path, threshold)
-                live.update(build_dashboard(health, alerts, responder))
+                alerts = detect_ssh_bruteforce(log_path, threshold) + detect_port_scan(
+                    ufw_log_path, port_threshold
+                )
+                live.update(
+                    build_dashboard(health, alerts, responder, logger, osint_enricher, reporter)
+                )
                 time.sleep(refresh)
     except KeyboardInterrupt:
         console.print("\n[bold yellow]Agente detenido por el usuario.[/bold yellow]")
