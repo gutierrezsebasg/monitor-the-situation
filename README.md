@@ -36,7 +36,7 @@ CPU, RAM, disco, systemd       Regex + MITRE T1110 / T1046   LAN/Lab + AbuseIPDB
 Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `BLOQUEADA (UFW)`. Si `auto_block` está desactivado en `config/config.yaml`, el agente clasifica, enriquece y registra el incidente sin modificar reglas del firewall.
 
 <p>
-  <img src="assets/dashboard-live.svg" alt="Monitor the Situation live terminal dashboard" width="100%" />
+  <img src="assets/demo-terminal.svg" alt="Monitor the Situation live terminal dashboard" width="100%" />
 </p>
 
 **Estado:** `v1.0` operativa (en expansión). Python 3.12+, Ubuntu Server LTS. Evidencias reales de laboratorio: [`dashboard-live.png`](assets/dashboard-live.png) · [`sqlite-evidence.png`](assets/sqlite-evidence.png) · [`systemd-status.png`](assets/systemd-status.png) · [`INC-2026-001.md`](reports/INC-2026-001.md).
