@@ -39,7 +39,8 @@ Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `B
   <img src="assets/demo-terminal.svg" alt="Monitor the Situation live terminal dashboard" width="100%" />
 </p>
 
-**Estado:** `v1.0` operativa (en expansión). Python 3.12+, Ubuntu Server LTS. Evidencias reales de laboratorio: [`dashboard-live.png`](assets/dashboard-live.png) · [`sqlite-evidence.png`](assets/sqlite-evidence.png) · [`systemd-status.png`](assets/systemd-status.png) · [`INC-2026-001.md`](reports/INC-2026-001.md).
+**Estado:** `v1.0` operativa (en expansión). Python 3.12+, Ubuntu Server LTS. Reporte de ejemplo: [`INC-2026-001.md`](reports/INC-2026-001.md).
+
 
 ### Requisitos
 
@@ -50,7 +51,7 @@ Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `B
 ### Quickstart
 
 ```bash
-git clone [https://github.com/gutierrezsebasg/monitor-the-situation.git](https://github.com/gutierrezsebasg/monitor-the-situation.git)
+git clone https://github.com/gutierrezsebasg/monitor-the-situation.git
 cd monitor-the-situation
 python3 -m venv venv
 source venv/bin/activate
