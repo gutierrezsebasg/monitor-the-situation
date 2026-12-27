@@ -1,84 +1,66 @@
-from collections import Counter, defaultdict
-from pathlib import Path
-import re
-import subprocess
-
-FAILED_SSH_REGEX = re.compile(
-    r"(?:Failed password|Invalid user).*?from\s+(\d{1,3}(?:\.\d{1,3}){3})"
+SSH_ACCEPTED_REGEX = re.compile(
+    r"Accepted (?:password|publickey) for (\S+) from (\d+\.\d+\.\d+\.\d+)"
 )
-
-UFW_BLOCK_REGEX = re.compile(
-    r"\[UFW BLOCK\].*?SRC=(\d{1,3}(?:\.\d{1,3}){3}).*?DPT=(\d+)"
-)
+USERADD_REGEX = re.compile(r"useradd\[\d+\]: new user: name=([^,\s]+)")
 
 
-def detect_ssh_bruteforce(log_path: str, threshold: int = 5) -> list[dict]:
-    """Analiza /var/log/auth.log y devuelve IPs que superan el umbral (MITRE T1110)."""
+def detect_unauthorized_ssh_login(
+    log_path: str, allowlist: list[str] | None = None
+) -> list[dict]:
+    """Detecta accesos SSH exitosos desde IPs fuera de la allowlist (MITRE T1078)."""
+    allowed = set(allowlist or [])
+    logins_by_ip: dict[str, int] = defaultdict(int)
     path = Path(log_path)
+
     if not path.exists():
         return []
 
-    attempts = Counter()
     try:
-        with path.open("r", encoding="utf-8", errors="ignore") as f:
-            for line in f:
-                match = FAILED_SSH_REGEX.search(line)
-                if match:
-                    attempts[match.group(1)] += 1
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
     except PermissionError:
         return []
 
-    alerts = []
-    for ip, count in attempts.most_common():
-        if count >= threshold:
-            alerts.append(
-                {
-                    "ip": ip,
-                    "attempts": count,
-                    "mitre": "T1110 - Brute Force",
-                }
-            )
-    return alerts
+    for line in lines:
+        match = SSH_ACCEPTED_REGEX.search(line)
+        if match:
+            ip = match.group(2)
+            if ip not in allowed:
+                logins_by_ip[ip] += 1
+
+    return [
+        {
+            "ip": ip,
+            "attempts": count,
+            "mitre": "T1078 - Valid Accounts",
+        }
+        for ip, count in logins_by_ip.items()
+    ]
 
 
-def _read_ufw_lines(ufw_log_path: str) -> list[str]:
-    """Lee líneas de /var/log/ufw.log o hace fallback a journalctl -k."""
-    path = Path(ufw_log_path)
-    if path.exists():
-        try:
-            return path.read_text(encoding="utf-8", errors="ignore").splitlines()
-        except PermissionError:
-            return []
+def detect_user_creation(log_path: str) -> list[dict]:
+    """Detecta creación de cuentas locales en el servidor (MITRE T1136)."""
+    created_users: dict[str, int] = defaultdict(int)
+    path = Path(log_path)
 
-    try:
-        result = subprocess.run(
-            ["journalctl", "-k", "--no-pager", "-n", "1000"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-        )
-        return result.stdout.splitlines()
-    except Exception:
+    if not path.exists():
         return []
 
+    try:
+        lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
+    except PermissionError:
+        return []
 
-def detect_port_scan(ufw_log_path: str, port_threshold: int = 10) -> list[dict]:
-    """Detecta IPs escaneando múltiples puertos bloqueados por UFW (MITRE T1046)."""
-    ports_by_ip: dict[str, set[str]] = defaultdict(set)
-    for line in _read_ufw_lines(ufw_log_path):
-        match = UFW_BLOCK_REGEX.search(line)
+    for line in lines:
+        match = USERADD_REGEX.search(line)
         if match:
-            ip, port = match.group(1), match.group(2)
-            ports_by_ip[ip].add(port)
+            user = match.group(1)
+            created_users[user] += 1
 
-    alerts = []
-    for ip, ports in ports_by_ip.items():
-        if len(ports) >= port_threshold:
-            alerts.append(
-                {
-                    "ip": ip,
-                    "attempts": len(ports),
-                    "mitre": "T1046 - Network Service Discovery",
-                }
-            )
-    return alerts
+    return [
+        {
+            "ip": "127.0.0.1",
+            "attempts": count,
+            "mitre": f"T1136 - Create Account ({user})",
+        }
+        for user, count in created_users.items()
+    ]
