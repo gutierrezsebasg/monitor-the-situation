@@ -7,7 +7,12 @@ from rich.panel import Panel
 from rich.table import Table
 
 from it_health import get_system_health
-from soc_detector import detect_ssh_bruteforce, detect_port_scan
+from soc_detector import (
+    detect_ssh_bruteforce,
+    detect_port_scan,
+    detect_unauthorized_ssh_login,
+    detect_user_creation,
+)
 from responder import Responder
 from incident_logger import IncidentLogger
 from osint_enrichment import OSINTEnricher
@@ -113,10 +118,11 @@ def main() -> None:
     threshold = cfg["soc"].get("failed_attempts_threshold", 5)
     ufw_log_path = cfg["soc"].get("ufw_log_path", "/var/log/ufw.log")
     port_threshold = cfg["soc"].get("port_scan_threshold", 10)
+    allowlist = cfg["responder"].get("allowlist", [])
 
     responder = Responder(
         auto_block=cfg["responder"].get("auto_block", False),
-        allowlist=cfg["responder"].get("allowlist", []),
+        allowlist=allowlist,
     )
     logger = IncidentLogger()
     osint_enricher = OSINTEnricher()
@@ -127,8 +133,11 @@ def main() -> None:
         with Live(console=console, refresh_per_second=1) as live:
             while True:
                 health = get_system_health(services)
-                alerts = detect_ssh_bruteforce(log_path, threshold) + detect_port_scan(
-                    ufw_log_path, port_threshold
+                alerts = (
+                    detect_ssh_bruteforce(log_path, threshold)
+                    + detect_port_scan(ufw_log_path, port_threshold)
+                    + detect_unauthorized_ssh_login(log_path, allowlist)
+                    + detect_user_creation(log_path)
                 )
                 live.update(
                     build_dashboard(health, alerts, responder, logger, osint_enricher, reporter)
