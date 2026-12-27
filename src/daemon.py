@@ -3,7 +3,12 @@ import socket
 import time
 import yaml
 
-from soc_detector import detect_ssh_bruteforce, detect_port_scan
+from soc_detector import (
+    detect_ssh_bruteforce,
+    detect_port_scan,
+    detect_unauthorized_ssh_login,
+    detect_user_creation,
+)
 from responder import Responder
 from incident_logger import IncidentLogger
 from osint_enrichment import OSINTEnricher
@@ -32,16 +37,18 @@ def run_daemon() -> None:
             interval = config.get("monitor", {}).get("refresh_seconds", 5)
             soc_cfg = config.get("soc", {})
             resp_cfg = config.get("responder", {})
+            auth_log = soc_cfg.get("auth_log_path", "/var/log/auth.log")
+            allowlist = resp_cfg.get("allowlist", [])
 
             responder = Responder(
                 auto_block=resp_cfg.get("auto_block", False),
-                allowlist=resp_cfg.get("allowlist", []),
+                allowlist=allowlist,
             )
 
             alerts = []
             alerts.extend(
                 detect_ssh_bruteforce(
-                    soc_cfg.get("auth_log_path", "/var/log/auth.log"),
+                    auth_log,
                     soc_cfg.get("failed_attempts_threshold", 5),
                 )
             )
@@ -51,6 +58,8 @@ def run_daemon() -> None:
                     soc_cfg.get("port_scan_threshold", 10),
                 )
             )
+            alerts.extend(detect_unauthorized_ssh_login(auth_log, allowlist))
+            alerts.extend(detect_user_creation(auth_log))
 
             for alert in alerts:
                 ip = alert["ip"]
