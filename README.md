@@ -146,5 +146,5 @@ responder:
 **Fase 4 — Notificaciones, Reglas Host-Based y AI Purple Team (Próximo)**
 * [x] Integración de OSINT y reportes automáticos dentro de `src/daemon.py`.
 * [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW.
-* [ ] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
+* [x] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
 * [ ] Analista SOC L1 con IA (`blue_ai_analyst.py`) y medición de métricas **MTTD** / **MTTR**.
