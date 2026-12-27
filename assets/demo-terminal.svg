@@ -1,0 +1,233 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660">
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+      .mono-sm { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.4px; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; fill: #8b949e; font-weight: 500; }
+      .bold { font-weight: 700; }
+      .italic { font-style: italic; }
+
+      .white { fill: #e6edf3; }
+      .muted { fill: #8b949e; }
+      .blue { fill: #58a6ff; }
+      .green { fill: #3fb950; }
+      .red { fill: #f85149; }
+      .yellow { fill: #d29922; }
+
+      /* Indicador LIVE */
+      .live-dot { animation: pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+      /* Valores dinámicos de CPU / RAM */
+      .stat-1 { animation: st1 6s step-end infinite; }
+      .stat-2 { opacity: 0; animation: st2 6s step-end infinite; }
+      .stat-3 { opacity: 0; animation: st3 6s step-end infinite; }
+      @keyframes st1 { 0%, 33% { opacity: 1; } 34%, 100% { opacity: 0; } }
+      @keyframes st2 { 0%, 33% { opacity: 0; } 34%, 66% { opacity: 1; } 67%, 100% { opacity: 0; } }
+      @keyframes st3 { 0%, 66% { opacity: 0; } 67%, 99% { opacity: 1; } 100% { opacity: 0; } }
+
+      /* Bucle de 14s: escritura en Kali -&gt; salidas -&gt; alertas en Dashboard */
+      .type-nmap { animation: slideNmap 14s steps(30, end) infinite; }
+      .cur-nmap  { animation: curNmap 14s step-end infinite; }
+      .out-nmap  { opacity: 0; animation: showOutNmap 14s step-end infinite; }
+
+      .block-ssh { opacity: 0; animation: showBlockSsh 14s step-end infinite; }
+      .type-ssh  { animation: slideSsh 14s steps(23, end) infinite; }
+      .cur-ssh   { animation: curSsh 14s step-end infinite; }
+      .out-ssh   { opacity: 0; animation: showOutSsh 14s step-end infinite; }
+
+      .row-1 { opacity: 0; animation: showR1 14s ease-out infinite; }
+      .row-2 { opacity: 0; animation: showR2 14s ease-out infinite; }
+      .row-3 { opacity: 0; animation: showR3 14s ease-out infinite; }
+      .row-4 { opacity: 0; animation: showR4 14s ease-out infinite; }
+
+      @keyframes slideNmap {
+        0%, 3% { transform: translateX(0px); }
+        18%, 94% { transform: translateX(235px); }
+        97%, 100% { transform: translateX(0px); }
+      }
+      @keyframes curNmap {
+        0%, 19% { opacity: 1; }
+        20%, 100% { opacity: 0; }
+      }
+      @keyframes showOutNmap {
+        0%, 20% { opacity: 0; }
+        21%, 94% { opacity: 1; }
+        97%, 100% { opacity: 0; }
+      }
+
+      @keyframes showBlockSsh {
+        0%, 28% { opacity: 0; }
+        29%, 94% { opacity: 1; }
+        97%, 100% { opacity: 0; }
+      }
+      @keyframes slideSsh {
+        0%, 29% { transform: translateX(0px); }
+        42%, 94% { transform: translateX(185px); }
+        97%, 100% { transform: translateX(0px); }
+      }
+      @keyframes curSsh {
+        0%, 28% { opacity: 0; }
+        29%, 43% { opacity: 1; }
+        44%, 100% { opacity: 0; }
+      }
+      @keyframes showOutSsh {
+        0%, 44% { opacity: 0; }
+        45%, 94% { opacity: 1; }
+        97%, 100% { opacity: 0; }
+      }
+
+      @keyframes showR1 { 0%, 22% { opacity: 0; } 25%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes showR2 { 0%, 46% { opacity: 0; } 49%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes showR3 { 0%, 56% { opacity: 0; } 59%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes showR4 { 0%, 66% { opacity: 0; } 69%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    </style>
+    <clipPath id="kaliClip">
+      <rect x="20" y="510" width="840" height="130" />
+    </clipPath>
+  </defs>
+
+  
+  
+  <rect x="8" y="8" width="884" height="448" rx="10" fill="#0d1117" stroke="#21262d" stroke-width="1.2" />
+  <path d="M 18 8 H 882 A 10 10 0 0 1 892 18 V 40 H 8 V 18 A 10 10 0 0 1 18 8 Z" fill="#161b22" />
+  <circle cx="28" cy="24" r="5.5" fill="#ff5f56" />
+  <circle cx="46" cy="24" r="5.5" fill="#ffbd2e" />
+  <circle cx="64" cy="24" r="5.5" fill="#27c93f" />
+  <text x="450" y="28" text-anchor="middle" class="title">socadmin@mts-server: ~/monitor-the-situation</text>
+  <circle class="live-dot" cx="828" cy="24" r="4" fill="#3fb950" />
+  <text x="838" y="28" class="mono-sm green bold">LIVE</text>
+
+  
+  <rect x="24" y="56" width="852" height="384" rx="8" fill="#0d1117" stroke="#a855f7" stroke-width="1.3" />
+  <rect x="292" y="48" width="316" height="16" fill="#0d1117" />
+  <text x="450" y="60" text-anchor="middle" class="mono blue bold">MONITOR THE SITUATION - SOC L1 LIVE</text>
+
+  
+  <text x="450" y="84" text-anchor="middle" class="mono-sm white italic">IT Health Monitor - mts-server</text>
+  <rect x="40" y="94" width="820" height="130" rx="2" fill="#0d1117" stroke="#21262d" stroke-width="1" />
+  <rect x="40" y="94" width="820" height="26" fill="#131820" />
+  <line x1="40" y1="120" x2="860" y2="120" stroke="#21262d" stroke-width="1" />
+  <line x1="400" y1="94" x2="400" y2="224" stroke="#21262d" stroke-width="1" />
+  <line x1="680" y1="94" x2="680" y2="224" stroke="#21262d" stroke-width="1" />
+
+  <text x="54" y="111" class="mono-sm white bold">Componente</text>
+  <text x="540" y="111" text-anchor="middle" class="mono-sm white bold">Valor / Estado</text>
+  <text x="770" y="111" text-anchor="middle" class="mono-sm white bold">Estado</text>
+
+  <text x="54" y="140" class="mono-sm blue">CPU</text>
+  <text x="54" y="159" class="mono-sm blue">RAM</text>
+  <text x="54" y="178" class="mono-sm blue">Disco (/)</text>
+  <text x="54" y="197" class="mono-sm blue">Servicio: ssh.socket</text>
+  <text x="54" y="216" class="mono-sm blue">Servicio: ufw</text>
+
+  
+  <g class="stat-1">
+    <text x="540" y="140" text-anchor="middle" class="mono-sm white">3.2%</text>
+    <text x="540" y="159" text-anchor="middle" class="mono-sm white">22.3%</text>
+  </g>
+  <g class="stat-2">
+    <text x="540" y="140" text-anchor="middle" class="mono-sm yellow bold">18.9%</text>
+    <text x="540" y="159" text-anchor="middle" class="mono-sm white">23.8%</text>
+  </g>
+  <g class="stat-3">
+    <text x="540" y="140" text-anchor="middle" class="mono-sm white">6.4%</text>
+    <text x="540" y="159" text-anchor="middle" class="mono-sm white">22.9%</text>
+  </g>
+
+  <text x="540" y="178" text-anchor="middle" class="mono-sm white">53.5%</text>
+  <text x="540" y="197" text-anchor="middle" class="mono-sm white">active</text>
+  <text x="540" y="216" text-anchor="middle" class="mono-sm white">active</text>
+
+  <text x="770" y="140" text-anchor="middle" class="mono-sm green bold">OK</text>
+  <text x="770" y="159" text-anchor="middle" class="mono-sm green bold">OK</text>
+  <text x="770" y="178" text-anchor="middle" class="mono-sm green bold">OK</text>
+  <text x="770" y="197" text-anchor="middle" class="mono-sm green bold">OK</text>
+  <text x="770" y="216" text-anchor="middle" class="mono-sm green bold">OK</text>
+
+  
+  <text x="450" y="250" text-anchor="middle" class="mono-sm white italic">SOC L1 - Alertas en Vivo</text>
+  <rect x="40" y="260" width="820" height="164" rx="2" fill="#0d1117" stroke="#21262d" stroke-width="1" />
+  <rect x="40" y="260" width="820" height="26" fill="#131820" />
+  <line x1="40" y1="286" x2="860" y2="286" stroke="#21262d" stroke-width="1" />
+  <line x1="162" y1="260" x2="162" y2="424" stroke="#21262d" stroke-width="1" />
+  <line x1="234" y1="260" x2="234" y2="424" stroke="#21262d" stroke-width="1" />
+  <line x1="518" y1="260" x2="518" y2="424" stroke="#21262d" stroke-width="1" />
+  <line x1="704" y1="260" x2="704" y2="424" stroke="#21262d" stroke-width="1" />
+
+  <text x="54" y="277" class="mono-sm white bold">IP Atacante</text>
+  <text x="198" y="277" text-anchor="middle" class="mono-sm white bold">Eventos</text>
+  <text x="246" y="277" class="mono-sm white bold">MITRE ATT&amp;CK</text>
+  <text x="530" y="277" class="mono-sm white bold">OSINT</text>
+  <text x="782" y="277" text-anchor="middle" class="mono-sm white bold">Acción / Defensa</text>
+
+  <g class="row-1">
+    <text x="54" y="314" class="mono-sm red bold">192.168.1.16</text>
+    <text x="198" y="314" text-anchor="middle" class="mono-sm white">11</text>
+    <text x="246" y="314" class="mono-sm yellow">T1046 - Network Service Disc.</text>
+    <text x="530" y="314" class="mono-sm blue">Red Privada (LAN / Lab)</text>
+    <text x="782" y="314" text-anchor="middle" class="mono-sm red bold">BLOQUEADA (UFW)</text>
+  </g>
+
+  <g class="row-2">
+    <text x="54" y="346" class="mono-sm red bold">192.168.1.16</text>
+    <text x="198" y="346" text-anchor="middle" class="mono-sm white">16</text>
+    <text x="246" y="346" class="mono-sm yellow">T1110 - Brute Force</text>
+    <text x="530" y="346" class="mono-sm blue">Red Privada (LAN / Lab)</text>
+    <text x="782" y="346" text-anchor="middle" class="mono-sm red bold">BLOQUEADA (UFW)</text>
+  </g>
+
+  <g class="row-3">
+    <text x="54" y="378" class="mono-sm red bold">192.168.1.16</text>
+    <text x="198" y="378" text-anchor="middle" class="mono-sm white">5</text>
+    <text x="246" y="378" class="mono-sm yellow">T1078 - Valid Accounts</text>
+    <text x="530" y="378" class="mono-sm blue">Red Privada (LAN / Lab)</text>
+    <text x="782" y="378" text-anchor="middle" class="mono-sm red bold">BLOQUEADA (UFW)</text>
+  </g>
+
+  <g class="row-4">
+    <text x="54" y="410" class="mono-sm red bold">127.0.0.1</text>
+    <text x="198" y="410" text-anchor="middle" class="mono-sm white">1</text>
+    <text x="246" y="410" class="mono-sm yellow">T1136 - Create Account</text>
+    <text x="530" y="410" class="mono-sm blue">Red Privada (LAN / Lab)</text>
+    <text x="782" y="410" text-anchor="middle" class="mono-sm blue bold">ALLOWLISTED</text>
+  </g>
+
+  
+  <rect x="28" y="476" width="844" height="174" rx="10" fill="#0d1117" stroke="#21262d" stroke-width="1.2" />
+  <path d="M 38 476 H 862 A 10 10 0 0 1 872 486 V 508 H 28 V 486 A 10 10 0 0 1 38 476 Z" fill="#161b22" />
+  <circle cx="48" cy="492" r="5.5" fill="#ff5f56" />
+  <circle cx="66" cy="492" r="5.5" fill="#ffbd2e" />
+  <circle cx="84" cy="492" r="5.5" fill="#27c93f" />
+  <text x="450" y="496" text-anchor="middle" class="title">kali@kali: ~</text>
+
+  <g clip-path="url(#kaliClip)">
+    
+    <text x="48" y="532" class="mono-sm">
+      <tspan class="green">┌──(</tspan><tspan class="blue bold">kali@kali</tspan><tspan class="green">)-[</tspan><tspan class="white">~</tspan><tspan class="green">]</tspan>
+    </text>
+    <text x="48" y="549" class="mono-sm">
+      <tspan class="green">└─</tspan><tspan class="blue bold">$ </tspan>
+      <tspan class="white">nmap -Pn -p 20-35 192.168.1.19</tspan>
+    </text>
+    <g class="type-nmap">
+      <rect x="75" y="536" width="250" height="18" fill="#0d1117" />
+      <rect class="cur-nmap" x="75" y="538" width="7" height="13" fill="#e6edf3" />
+    </g>
+
+    <text x="48" y="570" class="mono-sm muted out-nmap">All 16 scanned ports on 192.168.1.19 are in ignored states (filtered)</text>
+
+    
+    <g class="block-ssh">
+      <text x="48" y="596" class="mono-sm">
+        <tspan class="green">└─</tspan><tspan class="blue bold">$ </tspan>
+        <tspan class="white">ssh hacker@192.168.1.19</tspan>
+      </text>
+      <g class="type-ssh">
+        <rect x="75" y="583" width="200" height="18" fill="#0d1117" />
+        <rect class="cur-ssh" x="75" y="585" width="7" height="13" fill="#e6edf3" />
+      </g>
+      <text x="48" y="618" class="mono-sm red out-ssh">ssh: connect to host 192.168.1.19 port 22: Connection timed out (blocked by UFW)</text>
+    </g>
+  </g>
+</svg>

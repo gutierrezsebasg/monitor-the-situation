@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440">
+  <defs>
+    <style>
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
+      .mono-sm { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.4px; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; fill: #8b949e; font-weight: 500; }
+      .bold { font-weight: 700; }
+      .italic { font-style: italic; }
+
+      .white { fill: #e6edf3; }
+      .muted { fill: #8b949e; }
+      .blue { fill: #58a6ff; }
+      .green { fill: #3fb950; }
+      .red { fill: #f85149; }
+      .purple { fill: #bc8cff; }
+
+      .live-dot { animation: pulse 1.6s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+      .type-ai { animation: slideAI 11s steps(39, end) infinite; }
+      .cur-ai  { animation: curAI 11s step-end infinite; }
+      .kpi-in  { opacity: 0; animation: showKPI 11s ease-out infinite; }
+      .tri-in  { opacity: 0; animation: showTri 11s ease-out infinite; }
+      .sav-in  { opacity: 0; animation: showSav 11s ease-out infinite; }
+
+      @keyframes slideAI {
+        0%, 3% { transform: translateX(0px); }
+        22%, 94% { transform: translateX(295px); }
+        97%, 100% { transform: translateX(0px); }
+      }
+      @keyframes curAI {
+        0%, 23% { opacity: 1; }
+        24%, 100% { opacity: 0; }
+      }
+      @keyframes showKPI { 0%, 25% { opacity: 0; } 29%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes showTri { 0%, 39% { opacity: 0; } 43%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+      @keyframes showSav { 0%, 51% { opacity: 0; } 55%, 94% { opacity: 1; } 97%, 100% { opacity: 0; } }
+    </style>
+    <clipPath id="cmdClipAI">
+      <rect x="24" y="48" width="850" height="28" />
+    </clipPath>
+  </defs>
+
+  
+  <rect x="8" y="8" width="884" height="424" rx="10" fill="#0d1117" stroke="#21262d" stroke-width="1.2" />
+  <path d="M 18 8 H 882 A 10 10 0 0 1 892 18 V 40 H 8 V 18 A 10 10 0 0 1 18 8 Z" fill="#161b22" />
+  <circle cx="28" cy="24" r="5.5" fill="#ff5f56" />
+  <circle cx="46" cy="24" r="5.5" fill="#ffbd2e" />
+  <circle cx="64" cy="24" r="5.5" fill="#27c93f" />
+  <text x="450" y="28" text-anchor="middle" class="title">socadmin@mts-server: ~/monitor-the-situation</text>
+  <circle class="live-dot" cx="828" cy="24" r="4" fill="#3fb950" />
+  <text x="838" y="28" class="mono-sm green bold">LIVE</text>
+
+  
+  <g clip-path="url(#cmdClipAI)">
+    <text x="28" y="66" class="mono-sm">
+      <tspan class="muted">(venv) </tspan>
+      <tspan class="green bold">socadmin@mts-server</tspan><tspan class="white">:</tspan><tspan class="blue bold">~/monitor-the-situation</tspan><tspan class="white">$ </tspan>
+      <tspan class="white">venv/bin/python3 src/blue_ai_analyst.py</tspan>
+    </text>
+    <g class="type-ai">
+      <rect x="348" y="52" width="320" height="19" fill="#0d1117" />
+      <rect class="cur-ai" x="348" y="54" width="7" height="14" fill="#e6edf3" />
+    </g>
+  </g>
+
+  
+  <g class="kpi-in">
+    <rect x="24" y="84" width="852" height="332" rx="8" fill="#0d1117" stroke="#a855f7" stroke-width="1.3" />
+    <text x="450" y="106" text-anchor="middle" class="mono-sm white italic">Métricas SOC L1 (MTTD / MTTR)</text>
+
+    <rect x="40" y="116" width="820" height="134" rx="2" fill="#0d1117" stroke="#21262d" stroke-width="1" />
+    <rect x="40" y="116" width="820" height="24" fill="#131820" />
+    <line x1="40" y1="140" x2="860" y2="140" stroke="#21262d" stroke-width="1" />
+    <line x1="680" y1="116" x2="680" y2="250" stroke="#21262d" stroke-width="1" />
+
+    <text x="54" y="132" class="mono-sm white bold">Indicador</text>
+    <text x="770" y="132" text-anchor="middle" class="mono-sm white bold">Valor</text>
+
+    <text x="54" y="158" class="mono-sm blue">Total de Incidentes</text>
+    <text x="770" y="158" text-anchor="middle" class="mono-sm white bold">24</text>
+
+    <text x="54" y="176" class="mono-sm blue">IPs Únicas</text>
+    <text x="770" y="176" text-anchor="middle" class="mono-sm white bold">2</text>
+
+    <text x="54" y="194" class="mono-sm blue">Bloqueos Automáticos (UFW)</text>
+    <text x="770" y="194" text-anchor="middle" class="mono-sm white bold">22</text>
+
+    <text x="54" y="212" class="mono-sm blue">Tasa de Contención</text>
+    <text x="770" y="212" text-anchor="middle" class="mono-sm green bold">91.7%</text>
+
+    <text x="54" y="230" class="mono-sm blue">MTTD (Detección)</text>
+    <text x="770" y="230" text-anchor="middle" class="mono-sm white bold">2.5s</text>
+
+    <text x="54" y="246" class="mono-sm blue">MTTR (Respuesta)</text>
+    <text x="770" y="246" text-anchor="middle" class="mono-sm white bold">0.5s</text>
+  </g>
+
+  
+  <g class="tri-in">
+    <rect x="40" y="270" width="820" height="106" rx="5" fill="#0d1117" stroke="#58a6ff" stroke-width="1.2" />
+    <rect x="260" y="262" width="380" height="16" fill="#0d1117" />
+    <text x="450" y="274" text-anchor="middle" class="mono-sm purple bold">Triaje Ejecutivo — Motor Local SOC L1 (Fallback)</text>
+
+    <text x="54" y="298" class="mono-sm white">
+      Nivel de Riesgo: <tspan class="red bold">CRÍTICO</tspan>. Se procesaron 24 incidentes desde 2 IP(s) única(s), con una tasa
+    </text>
+    <text x="54" y="317" class="mono-sm white">de contención automática del <tspan class="green bold">91.7%</tspan>. Se detectó creación de cuentas locales (T1136). Auditar</text>
+    <text x="54" y="336" class="mono-sm white">/etc/passwd y revocar usuarios no autorizados. Accesos SSH fuera de allowlist (T1078), fuerza</text>
+    <text x="54" y="355" class="mono-sm white">bruta SSH (T1110) y escaneo de puertos (T1046) contenidos automáticamente vía UFW.</text>
+  </g>
+
+  
+  <g class="sav-in">
+    <text x="40" y="400" class="mono-sm">
+      <tspan class="green bold">Briefing guardado en: </tspan>
+      <tspan class="purple">/home/socadmin/monitor-the-situation/reports/SOC-EXECUTIVE-BRIEF.md</tspan>
+    </text>
+  </g>
+</svg>
