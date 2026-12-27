@@ -11,21 +11,25 @@ Monitor the Situation · SOC L1 & IT Health Agent for Ubuntu Server
 
 ## Monitor the Situation
 
-Agente modular en Python para monitoreo de salud TI (`IT Ops`) y detección, enriquecimiento y respuesta automatizada ante intrusiones (`SOC L1`) sobre Ubuntu Server. Validado en laboratorio controlado frente a ataques de fuerza bruta SSH (`T1110`) y escaneo de puertos (`T1046`) lanzados desde Kali Purple.
+Agente modular en Python para monitoreo de salud TI (`IT Ops`) y detección, enriquecimiento, respuesta automatizada y triaje ejecutivo ante intrusiones (`SOC L1`) sobre Ubuntu Server. Validado en laboratorio controlado frente a ataques de fuerza bruta SSH (`T1110`), escaneo de puertos (`T1046`), accesos SSH fuera de allowlist (`T1078`) y creación de cuentas locales (`T1136`) lanzados desde Kali Purple.
 
 ```text
-Kali Purple ──(SSH Brute Force / Port Scan)──▶ mts-server (/var/log/auth.log, /var/log/ufw.log)
+Kali Purple ──(T1110 / T1046 / T1078 / T1136)──▶ mts-server (/var/log/auth.log, /var/log/ufw.log)
                                                        │
        ┌───────────────────────────────┬───────────────┴───────────────┬───────────────────────────────┐
        ▼                               ▼                               ▼                               ▼
 src/it_health.py               src/soc_detector.py           src/osint_enrichment.py           src/responder.py
-CPU, RAM, disco, systemd       Regex + MITRE T1110 / T1046   LAN/Lab + AbuseIPDB API           allowlist + UFW deny
+CPU, RAM, disco, systemd       T1110/T1046/T1078/T1136       LAN/Lab + AbuseIPDB API           allowlist + UFW deny
        │                               │                               │                               │
        │                               └───────────────┬───────────────┴───────────────┬───────────────┘
        │                                               ▼                               ▼
        │                                     src/incident_logger.py          src/report_generator.py
        │                                     SQLite (.db) + JSON             Markdown (INC-YYYY-NNN.md)
        │                                               │                               │
+       │                                               ▼                               │
+       │                                     src/blue_ai_analyst.py                    │
+       │                                     MTTD/MTTR + Triaje IA                     │
+       │                                     (SOC-EXECUTIVE-BRIEF.md)                  │
        └───────────────────────────────────────────────┴───────────────┬───────────────┘
                                                                        ▼
                                                     ┌──────────────────┴──────────────────┐
@@ -39,29 +43,36 @@ Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `B
   <img src="assets/demo-terminal.svg" alt="Monitor the Situation live terminal dashboard" width="100%" />
 </p>
 
-**Estado:** `v1.0` operativa (en expansión). Python 3.12+, Ubuntu Server LTS. Reporte de ejemplo: [`INC-2026-001.md`](reports/INC-2026-001.md).
+<p>
+  <img src="assets/demo-ai-analyst.svg" alt="Blue AI Analyst MTTD MTTR and Executive Triage" width="100%" />
+</p>
 
+**Estado:** `v1.4` operativa (Fase 4). Python 3.12+, Ubuntu Server LTS. Reportes de ejemplo: [`INC-2026-001.md`](reports/INC-2026-001.md) · [`SOC-EXECUTIVE-BRIEF.md`](reports/SOC-EXECUTIVE-BRIEF.md).
 
 ### Requisitos
 
 * Ubuntu Server LTS con `systemd`, `ufw` habilitado, `sqlite3` y logs activos (`/var/log/auth.log`, `/var/log/ufw.log` o `journalctl -k`).
 * Python 3.12+ y permisos `sudo` (necesarios para leer logs del sistema y aplicar reglas prioritarias en `UFW`).
-* *(Opcional)* Variable de entorno `ABUSEIPDB_API_KEY` para enriquecimiento OSINT de IPs públicas.
+* *(Opcional)* `ABUSEIPDB_API_KEY` para enriquecimiento OSINT de IPs públicas y `GEMINI_API_KEY` para triaje ejecutivo con IA (incluye motor local de reglas como fallback automático).
 
 ### Quickstart
 
 ```bash
-git clone https://github.com/gutierrezsebasg/monitor-the-situation.git
+git clone [https://github.com/gutierrezsebasg/monitor-the-situation.git](https://github.com/gutierrezsebasg/monitor-the-situation.git)
 cd monitor-the-situation
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-# (Opcional) Habilitar consultas OSINT externas
+# (Opcional) Habilitar consultas OSINT externas y triaje con Gemini AI
 export ABUSEIPDB_API_KEY="tu_api_key"
+export GEMINI_API_KEY="tu_api_key"
 
 # Modo interactivo (requiere sudo para lectura de logs y reglas UFW)
 sudo venv/bin/python3 src/main.py
+
+# Generar métricas MTTD/MTTR y briefing ejecutivo SOC L1
+venv/bin/python3 src/blue_ai_analyst.py
 ```
 
 #### Despliegue como servicio `systemd` (`src/daemon.py`)
@@ -96,27 +107,31 @@ responder:
 ### Estructura
 
 * `src/it_health.py` — métricas de CPU, RAM, disco (`/`) y estado de servicios `systemd` (`ssh.socket`, `ufw`).
-* `src/soc_detector.py` — análisis de `/var/log/auth.log` (`MITRE T1110`) y `/var/log/ufw.log` con fallback a `journalctl -k` (`MITRE T1046`).
+* `src/soc_detector.py` — análisis de `/var/log/auth.log` (`T1110`, `T1078`, `T1136`) y `/var/log/ufw.log` con fallback a `journalctl -k` (`T1046`).
 * `src/osint_enrichment.py` — clasificación de redes privadas (`LAN / Lab`) y consulta con caché a la API de AbuseIPDB para IPs públicas.
 * `src/responder.py` — verificación de `allowlist`, modo simulación y bloqueo prioritario (`ufw insert 1 deny`).
 * `src/incident_logger.py` — persistencia dual en SQLite (`logs/incidents.db`) y JSON (`logs/incidents.json`) con deduplicación por sesión.
 * `src/report_generator.py` — generación automática de reportes SOC L1 en Markdown (`reports/INC-YYYY-NNN.md`).
+* `src/blue_ai_analyst.py` — cálculo de KPIs SOC (**MTTD / MTTR**, tasa de contención) y triaje ejecutivo con Gemini API o motor local (`reports/SOC-EXECUTIVE-BRIEF.md`).
 * `src/main.py` — dashboard interactivo en vivo con `rich.live`.
 * `src/daemon.py` — ejecución desatendida en segundo plano gestionada por `systemd`.
 * `config/config.yaml` — umbrales de detección, rutas de logs, intervalos y `allowlist`.
 
-### Evidencias de Laboratorio
+### Evidencias Reales de Laboratorio
 
 <details>
-<summary>Ver capturas reales de validación (Dashboard, SQLite y systemd)</summary>
+<summary>Ver capturas reales de validación (Dashboard, Analista IA, SQLite y systemd)</summary>
 
-#### Dashboard en vivo (IT Health + MITRE T1110/T1046 + OSINT + UFW)
+#### 1. Dashboard en vivo (IT Health + MITRE T1110 / T1046 / T1078 / T1136 + OSINT + UFW)
 ![Dashboard en vivo](assets/dashboard-live.png)
 
-#### Persistencia de incidentes en SQLite (`logs/incidents.db`)
+#### 2. Analista SOC L1 + Métricas MTTD / MTTR (`src/blue_ai_analyst.py`)
+![Analista SOC IA y métricas MTTD MTTR](assets/ai-analyst-brief.png)
+
+#### 3. Persistencia de incidentes en SQLite (`logs/incidents.db`)
 ![Evidencia SQLite](assets/sqlite-evidence.png)
 
-#### Servicio `systemd` activo en Ubuntu Server
+#### 4. Servicio `systemd` activo en Ubuntu Server
 ![Estado systemd](assets/systemd-status.png)
 
 </details>
@@ -143,8 +158,8 @@ responder:
 * [x] Generación automática de reportes SOC L1 en Markdown (`reports/INC-YYYY-NNN.md`).
 * [x] Despliegue en segundo plano como servicio `systemd` (`src/daemon.py`).
 
-**Fase 4 — Notificaciones, Reglas Host-Based y AI Purple Team (Próximo)**
+**Fase 4 — Notificaciones, Reglas Host-Based y AI Purple Team (En curso)**
 * [x] Integración de OSINT y reportes automáticos dentro de `src/daemon.py`.
-* [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW.
 * [x] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
-* [ ] Analista SOC L1 con IA (`blue_ai_analyst.py`) y medición de métricas **MTTD** / **MTTR**.
+* [x] Analista SOC L1 con IA (`blue_ai_analyst.py`) y medición de métricas **MTTD** / **MTTR** (`reports/SOC-EXECUTIVE-BRIEF.md`).
+* [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW.
