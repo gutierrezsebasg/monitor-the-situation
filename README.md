@@ -14,27 +14,30 @@ Monitor the Situation · SOC L1 & IT Health Agent for Ubuntu Server
 Agente modular en Python para monitoreo de salud TI (`IT Ops`) y detección, enriquecimiento, respuesta automatizada y triaje ejecutivo ante intrusiones (`SOC L1`) sobre Ubuntu Server. Validado en laboratorio controlado frente a ataques de fuerza bruta SSH (`T1110`), escaneo de puertos (`T1046`), accesos SSH fuera de allowlist (`T1078`) y creación de cuentas locales (`T1136`) lanzados desde Kali Purple.
 
 ```text
-Kali Purple ──(T1110 / T1046 / T1078 / T1136)──▶ mts-server (/var/log/auth.log, /var/log/ufw.log)
-                                                       │
-       ┌───────────────────────────────┬───────────────┴───────────────┬───────────────────────────────┐
-       ▼                               ▼                               ▼                               ▼
-src/it_health.py               src/soc_detector.py           src/osint_enrichment.py           src/responder.py
-CPU, RAM, disco, systemd       T1110/T1046/T1078/T1136       LAN/Lab + AbuseIPDB API           allowlist + UFW deny
-       │                               │                               │                               │
-       │                               └───────────────┬───────────────┴───────────────┬───────────────┘
-       │                                               ▼                               ▼
-       │                                     src/incident_logger.py          src/report_generator.py
-       │                                     SQLite (.db) + JSON             Markdown (INC-YYYY-NNN.md)
-       │                                               │                               │
-       │                                               ▼                               │
-       │                                     src/blue_ai_analyst.py                    │
-       │                                     MTTD/MTTR + Triaje IA                     │
-       │                                     (SOC-EXECUTIVE-BRIEF.md)                  │
-       └───────────────────────────────────────────────┴───────────────┬───────────────┘
-                                                                       ▼
-                                                    ┌──────────────────┴──────────────────┐
-                                                    ▼                                     ▼
-                                        src/main.py (rich.live)             src/daemon.py (systemd service)
+               Kali Purple (T1110 / T1046 / T1078 / T1136)
+                                   │
+                                   ▼
+             mts-server (/var/log/auth.log, /var/log/ufw.log)
+                                   │
+       ┌────────────────┬──────────┴─────────┬───────────────────┐
+       ▼                ▼                    ▼                   ▼
+ it_health.py    soc_detector.py    osint_enrichment.py    responder.py
+ CPU/RAM/disco   4 reglas MITRE       LAN + AbuseIPDB      allowlist/UFW
+       │                │                    │                   │
+       │                └─────────┬──────────┴────────┬──────────┘
+       │                          ▼                   ▼
+       │                 incident_logger.py   report_generator.py
+       │                    SQLite + JSON       INC-YYYY-NNN.md
+       │                          │                   │
+       │                          ▼                   │
+       │                 blue_ai_analyst.py           │
+       │                  MTTD/MTTR + Triaje          │
+       │               (SOC-EXECUTIVE-BRIEF.md)       │
+       └──────────────────────────┼───────────────────┘
+                                  ▼
+              ┌───────────────────┴───────────────────┐
+              ▼                                       ▼
+   src/main.py (rich.live)                 src/daemon.py (systemd)
 ```
 
 Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `BLOQUEADA (UFW)`. Si `auto_block` está desactivado en `config/config.yaml`, el agente clasifica, enriquece y registra el incidente sin modificar reglas del firewall.
@@ -142,6 +145,7 @@ responder:
 * **Privilegios elevados:** requiere ejecución con `sudo` (o servicio `systemd` como `root`) para leer `/var/log/auth.log` y gestionar reglas en `UFW`.
 * **Bloqueo por IP única:** las reglas `ufw deny` mitigan ataques desde un origen puntual, pero no frenan ataques distribuidos (botnets) ni spoofing a nivel de red.
 * **Riesgo de auto-bloqueo:** antes de activar `auto_block: true`, es obligatorio registrar la IP de administración en `allowlist`.
+* **Sin alertas por Webhook (Discord / Telegram):** esta integración queda fuera del alcance actual de `v1.4` y permanece sin marcar en el Roadmap de forma intencional. Para un agente de laboratorio sobre un único servidor, la detección local, el bloqueo en `UFW`, la persistencia en `SQLite`/`JSON` y los reportes Markdown cubren el ciclo completo sin sumar dependencias de plataformas externas, gestión adicional de tokens/URLs sensibles ni ruido de notificaciones. Si el proyecto llegara a monitorear múltiples hosts remotos, tendría sentido incorporar esa capa.
 
 ### Matriz de Detección (MITRE ATT&CK)
 
@@ -175,7 +179,6 @@ sudo ufw status numbered
 sudo ufw delete deny from <IP_A_DESBLOQUEAR>
 ```
 
-
 ### Roadmap
 
 **Fase 1 y 2 — Core IT Ops & SOC L1 (Completada)**
@@ -191,11 +194,11 @@ sudo ufw delete deny from <IP_A_DESBLOQUEAR>
 * [x] Generación automática de reportes SOC L1 en Markdown (`reports/INC-YYYY-NNN.md`).
 * [x] Despliegue en segundo plano como servicio `systemd` (`src/daemon.py`).
 
-**Fase 4 — Notificaciones, Reglas Host-Based y AI Purple Team (En curso)**
+**Fase 4 — Reglas Host-Based, Triaje IA y Notificaciones (Core completado; Webhooks diferidos)**
 * [x] Integración de OSINT y reportes automáticos dentro de `src/daemon.py`.
 * [x] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
 * [x] Analista SOC L1 con IA (`blue_ai_analyst.py`) y medición de métricas **MTTD** / **MTTR** (`reports/SOC-EXECUTIVE-BRIEF.md`).
-* [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW.
+* [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW — *(fuera del alcance actual de `v1.4`; ver [Limitaciones](#limitaciones))*.
 
 ---
 
