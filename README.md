@@ -24,20 +24,18 @@ Agente modular en Python para monitoreo de salud TI (`IT Ops`) y detección, enr
  it_health.py    soc_detector.py    osint_enrichment.py    responder.py
  CPU/RAM/disco   4 reglas MITRE       LAN + AbuseIPDB      allowlist/UFW
        │                │                    │                   │
-       │                └─────────┬──────────┴────────┬──────────┘
-       │                          ▼                   ▼
+       │                └─────────┬──────────┴─────────┬─────────┘
+       │                          ▼                    ▼
        │                 incident_logger.py   report_generator.py
        │                    SQLite + JSON       INC-YYYY-NNN.md
-       │                          │                   │
-       │                          ▼                   │
-       │                 blue_ai_analyst.py           │
-       │                  MTTD/MTTR + Triaje          │
-       │               (SOC-EXECUTIVE-BRIEF.md)       │
-       └──────────────────────────┼───────────────────┘
-                                  ▼
-              ┌───────────────────┴───────────────────┐
-              ▼                                       ▼
-   src/main.py (rich.live)                 src/daemon.py (systemd)
+       │                          │                    │
+       └────────────┬─────────────┴───────────────┬────┘
+                    ▼                             ▼
+        src/main.py (rich.live)       src/daemon.py (systemd)
+
+─── Análisis bajo demanda (módulo independiente) ───────────────────────
+logs/incidents.db ──▶ src/blue_ai_analyst.py ──▶ SOC-EXECUTIVE-BRIEF.md
+                      (MTTD/MTTR est. + Triaje IA/local)
 ```
 
 Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `BLOQUEADA (UFW)`. Si `auto_block` está desactivado en `config/config.yaml`, el agente clasifica, enriquece y registra el incidente sin modificar reglas del firewall.
@@ -71,10 +69,10 @@ pip install -r requirements.txt
 export ABUSEIPDB_API_KEY="tu_api_key"
 export GEMINI_API_KEY="tu_api_key"
 
-# Modo interactivo (requiere sudo para lectura de logs y reglas UFW)
-sudo venv/bin/python3 src/main.py
+# Modo interactivo (sudo -E conserva ABUSEIPDB_API_KEY y habilita lectura de logs/UFW)
+sudo -E venv/bin/python3 src/main.py
 
-# Generar métricas MTTD/MTTR y briefing ejecutivo SOC L1
+# Generar métricas estimadas MTTD/MTTR y briefing ejecutivo SOC L1
 venv/bin/python3 src/blue_ai_analyst.py
 ```
 
@@ -115,7 +113,7 @@ responder:
 * `src/responder.py` — verificación de `allowlist`, modo simulación y bloqueo prioritario (`ufw insert 1 deny`).
 * `src/incident_logger.py` — persistencia dual en SQLite (`logs/incidents.db`) y JSON (`logs/incidents.json`) con deduplicación por sesión.
 * `src/report_generator.py` — generación automática de reportes SOC L1 en Markdown (`reports/INC-YYYY-NNN.md`).
-* `src/blue_ai_analyst.py` — cálculo de KPIs SOC (**MTTD / MTTR**, tasa de contención) y triaje ejecutivo con Gemini API o motor local (`reports/SOC-EXECUTIVE-BRIEF.md`).
+* `src/blue_ai_analyst.py` — módulo independiente (bajo demanda) que lee `logs/incidents.db`, calcula tasa de contención, estima KPIs operativos (**MTTD / MTTR**) y genera triaje ejecutivo con Gemini API o motor local (`reports/SOC-EXECUTIVE-BRIEF.md`).
 * `src/main.py` — dashboard interactivo en vivo con `rich.live`.
 * `src/daemon.py` — ejecución desatendida en segundo plano gestionada por `systemd`.
 * `config/config.yaml` — umbrales de detección, rutas de logs, intervalos y `allowlist`.
@@ -139,27 +137,22 @@ responder:
 
 </details>
 
-### Limitaciones
-
-* **Entorno de laboratorio:** diseñado para validación técnica y operación en redes aisladas; no reemplaza plataformas de producción como Wazuh o CrowdSec.
-* **Privilegios elevados:** requiere ejecución con `sudo` (o servicio `systemd` como `root`) para leer `/var/log/auth.log` y gestionar reglas en `UFW`.
-* **Bloqueo por IP única:** las reglas `ufw deny` mitigan ataques desde un origen puntual, pero no frenan ataques distribuidos (botnets) ni spoofing a nivel de red.
-* **Riesgo de auto-bloqueo:** antes de activar `auto_block: true`, es obligatorio registrar la IP de administración en `allowlist`.
-* **Sin alertas por Webhook (Discord / Telegram):** esta integración queda fuera del alcance actual de `v1.4` y permanece sin marcar en el Roadmap de forma intencional. Para un agente de laboratorio sobre un único servidor, la detección local, el bloqueo en `UFW`, la persistencia en `SQLite`/`JSON` y los reportes Markdown cubren el ciclo completo sin sumar dependencias de plataformas externas, gestión adicional de tokens/URLs sensibles ni ruido de notificaciones. Si el proyecto llegara a monitorear múltiples hosts remotos, tendría sentido incorporar esa capa.
-
 ### Matriz de Detección (MITRE ATT&CK)
 
 | Técnica | Táctica | Fuente de Telemetría | Lógica / Umbral | Acción Automatizada |
 | :--- | :--- | :--- | :--- | :--- |
 | **`T1110`** Brute Force | Credential Access | `/var/log/auth.log` | `>= 5` intentos SSH fallidos por IP | `ufw insert 1 deny` + OSINT + Reporte |
 | **`T1046`** Network Service Discovery | Discovery | `/var/log/ufw.log` / `journalctl -k` | `>= 10` puertos distintos sondeados | `ufw insert 1 deny` + OSINT + Reporte |
-| **`T1078`** Valid Accounts | Defense Evasion | `/var/log/auth.log` | Login SSH exitoso fuera de `allowlist` | Alerta + Bloqueo UFW + Reporte |
+| **`T1078`** Valid Accounts | Initial Access / Defense Evasion | `/var/log/auth.log` | Login SSH exitoso fuera de `allowlist` | Alerta + Bloqueo UFW + Reporte |
 | **`T1136`** Create Account | Persistence | `/var/log/auth.log` | Detección de `useradd` local | Alerta crítica (`ALLOWLISTED` en `127.0.0.1`) |
+
+> **Nota sobre `T1136`:** al ser un evento local sin IP de origen, el detector asigna `127.0.0.1` y la `allowlist` evita que `UFW` bloquee la interfaz *loopback*; el incidente igualmente se registra en `SQLite`/`JSON` y se marca como crítico en el briefing ejecutivo.
 
 ### Decisiones de Ingeniería
 
 * **Reglas prioritarias en UFW (`insert 1`):** los bloqueos se inyectan en la posición `1` del firewall para garantizar que el `DENY` se evalúe antes que cualquier regla `ALLOW` existente (como el puerto `22/tcp`).
-* **Persistencia dual (SQLite + JSON):** SQLite (`logs/incidents.db`) permite consultas rápidas y cálculo de KPIs (**MTTD/MTTR**), mientras que JSON (`logs/incidents.json`) facilita la exportación o ingesta futura en un SIEM externo.
+* **Analista desacoplado (`blue_ai_analyst.py`):** se ejecuta bajo demanda leyendo directamente `logs/incidents.db` en lugar de correr dentro del ciclo en vivo de `main.py` o `daemon.py`. Así la detección y el bloqueo en `UFW` no quedan expuestos a latencias, *rate limits* o caídas de la API de Gemini.
+* **Persistencia dual (SQLite + JSON):** SQLite (`logs/incidents.db`) permite consultas rápidas y cálculo de KPIs operativos, mientras que JSON (`logs/incidents.json`) facilita la exportación o ingesta futura en un SIEM externo.
 * **Resiliencia en el triaje (`Fallback` local):** `src/blue_ai_analyst.py` usa la API de Gemini cuando hay conectividad y clave configurada, pero cuenta con un motor determinista local para que el analista nunca quede ciego en redes aisladas (*air-gapped*).
 * **Cero dependencias pesadas en red:** las consultas a AbuseIPDB y Gemini se realizan con `urllib` de la biblioteca estándar de Python para mantener el agente liviano.
 
@@ -179,6 +172,15 @@ sudo ufw status numbered
 sudo ufw delete deny from <IP_A_DESBLOQUEAR>
 ```
 
+### Limitaciones
+
+* **Entorno de laboratorio:** diseñado para validación técnica y operación en redes aisladas; no reemplaza plataformas de producción como Wazuh o CrowdSec.
+* **Privilegios elevados:** requiere ejecución con `sudo` (o servicio `systemd` como `root`) para leer `/var/log/auth.log` y gestionar reglas en `UFW`.
+* **Bloqueo por IP única:** las reglas `ufw deny` mitigan ataques desde un origen puntual, pero no frenan ataques distribuidos (botnets) ni spoofing a nivel de red.
+* **Riesgo de auto-bloqueo:** antes de activar `auto_block: true`, es obligatorio registrar la IP de administración en `allowlist`.
+* **MTTD y MTTR estimados (no medidos por delta de *timestamps*):** `src/blue_ai_analyst.py` estima el **MTTD** como la latencia media del ciclo de *polling* (`refresh_seconds / 2`, es decir, `2.5s` con intervalo de `5s`) y asigna `0.5s` como referencia de **MTTR** cuando existen bloqueos activos vía `UFW`. No calcula todavía la diferencia exacta entre el *timestamp* original del evento en el log y el instante en que se ejecuta la regla de firewall.
+* **Sin alertas por Webhook (Discord / Telegram):** esta integración queda fuera del alcance actual de `v1.4` y permanece sin marcar en el Roadmap de forma intencional. Para un agente de laboratorio sobre un único servidor, la detección local, el bloqueo en `UFW`, la persistencia en `SQLite`/`JSON` y los reportes Markdown cubren el ciclo completo sin sumar dependencias de plataformas externas, gestión adicional de tokens/URLs sensibles ni ruido de notificaciones. Si el proyecto llegara a monitorear múltiples hosts remotos, tendría sentido incorporar esa capa.
+
 ### Roadmap
 
 **Fase 1 y 2 — Core IT Ops & SOC L1 (Completada)**
@@ -197,7 +199,7 @@ sudo ufw delete deny from <IP_A_DESBLOQUEAR>
 **Fase 4 — Reglas Host-Based, Triaje IA y Notificaciones (Core completado; Webhooks diferidos)**
 * [x] Integración de OSINT y reportes automáticos dentro de `src/daemon.py`.
 * [x] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
-* [x] Analista SOC L1 con IA (`blue_ai_analyst.py`) y medición de métricas **MTTD** / **MTTR** (`reports/SOC-EXECUTIVE-BRIEF.md`).
+* [x] Analista SOC L1 independiente (`blue_ai_analyst.py`) con estimación operativa de **MTTD** / **MTTR** (`reports/SOC-EXECUTIVE-BRIEF.md`).
 * [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW — *(fuera del alcance actual de `v1.4`; ver [Limitaciones](#limitaciones))*.
 
 ---
