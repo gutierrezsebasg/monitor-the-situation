@@ -143,6 +143,39 @@ responder:
 * **Bloqueo por IP única:** las reglas `ufw deny` mitigan ataques desde un origen puntual, pero no frenan ataques distribuidos (botnets) ni spoofing a nivel de red.
 * **Riesgo de auto-bloqueo:** antes de activar `auto_block: true`, es obligatorio registrar la IP de administración en `allowlist`.
 
+### Matriz de Detección (MITRE ATT&CK)
+
+| Técnica | Táctica | Fuente de Telemetría | Lógica / Umbral | Acción Automatizada |
+| :--- | :--- | :--- | :--- | :--- |
+| **`T1110`** Brute Force | Credential Access | `/var/log/auth.log` | `>= 5` intentos SSH fallidos por IP | `ufw insert 1 deny` + OSINT + Reporte |
+| **`T1046`** Network Service Discovery | Discovery | `/var/log/ufw.log` / `journalctl -k` | `>= 10` puertos distintos sondeados | `ufw insert 1 deny` + OSINT + Reporte |
+| **`T1078`** Valid Accounts | Defense Evasion | `/var/log/auth.log` | Login SSH exitoso fuera de `allowlist` | Alerta + Bloqueo UFW + Reporte |
+| **`T1136`** Create Account | Persistence | `/var/log/auth.log` | Detección de `useradd` local | Alerta crítica (`ALLOWLISTED` en `127.0.0.1`) |
+
+### Decisiones de Ingeniería
+
+* **Reglas prioritarias en UFW (`insert 1`):** los bloqueos se inyectan en la posición `1` del firewall para garantizar que el `DENY` se evalúe antes que cualquier regla `ALLOW` existente (como el puerto `22/tcp`).
+* **Persistencia dual (SQLite + JSON):** SQLite (`logs/incidents.db`) permite consultas rápidas y cálculo de KPIs (**MTTD/MTTR**), mientras que JSON (`logs/incidents.json`) facilita la exportación o ingesta futura en un SIEM externo.
+* **Resiliencia en el triaje (`Fallback` local):** `src/blue_ai_analyst.py` usa la API de Gemini cuando hay conectividad y clave configurada, pero cuenta con un motor determinista local para que el analista nunca quede ciego en redes aisladas (*air-gapped*).
+* **Cero dependencias pesadas en red:** las consultas a AbuseIPDB y Gemini se realizan con `urllib` de la biblioteca estándar de Python para mantener el agente liviano.
+
+### Runbook de Operación SOC
+
+Comandos frecuentes para operación diaria y manejo de falsos positivos:
+
+```bash
+# Ver logs en tiempo real del servicio systemd
+sudo journalctl -u monitor-the-situation -f
+
+# Auditar los últimos incidentes registrados en SQLite
+sqlite3 logs/incidents.db "SELECT id, timestamp_utc, source_ip, mitre_technique, action FROM incidents ORDER BY id DESC LIMIT 10;"
+
+# Revertir un bloqueo en UFW (manejo de falso positivo)
+sudo ufw status numbered
+sudo ufw delete deny from <IP_A_DESBLOQUEAR>
+```
+
+
 ### Roadmap
 
 **Fase 1 y 2 — Core IT Ops & SOC L1 (Completada)**
@@ -163,3 +196,11 @@ responder:
 * [x] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
 * [x] Analista SOC L1 con IA (`blue_ai_analyst.py`) y medición de métricas **MTTD** / **MTTR** (`reports/SOC-EXECUTIVE-BRIEF.md`).
 * [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW.
+
+---
+
+### Licencia y Autor
+
+Distribuido bajo licencia **MIT**. Consulta el archivo [`LICENSE`](LICENSE) para más detalles.
+
+Desarrollado por **Sebastián Gutiérrez** · [GitHub](https://github.com/gutierrezsebasg)
