@@ -35,7 +35,7 @@ Agente modular en Python para monitoreo de salud TI (`IT Ops`) y detección, enr
 
 ─── Análisis bajo demanda (módulo independiente) ───────────────────────
 logs/incidents.db ──▶ src/blue_ai_analyst.py ──▶ SOC-EXECUTIVE-BRIEF.md
-                      (MTTD/MTTR est. + Triaje IA/local)
+                      (MTTD/MTTR est. + Triaje local / IA opc.)
 ```
 
 Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `BLOQUEADA (UFW)`. Si `auto_block` está desactivado en `config/config.yaml`, el agente clasifica, enriquece y registra el incidente sin modificar reglas del firewall.
@@ -54,7 +54,8 @@ Tres estados de respuesta en el motor de defensa: `ALLOWLISTED`, `SIMULADO` y `B
 
 * Ubuntu Server LTS con `systemd`, `ufw` habilitado, `sqlite3` y logs activos (`/var/log/auth.log`, `/var/log/ufw.log` o `journalctl -k`).
 * Python 3.12+ y permisos `sudo` (necesarios para leer logs del sistema y aplicar reglas prioritarias en `UFW`).
-* *(Opcional)* `ABUSEIPDB_API_KEY` para enriquecimiento OSINT de IPs públicas y `GEMINI_API_KEY` para triaje ejecutivo con IA (incluye motor local de reglas como fallback automático).
+* *(Opcional)* `ABUSEIPDB_API_KEY` para enriquecimiento OSINT de IPs públicas.
+* *(Opcional)* `GEMINI_API_KEY` únicamente si se desea que la API de Gemini redacte el párrafo de resumen ejecutivo en `src/blue_ai_analyst.py` a partir de los KPIs ya calculados. No es necesaria para detectar, bloquear ni generar el briefing: por defecto el módulo usa un motor local de reglas deterministas.
 
 ### Quickstart
 
@@ -65,14 +66,14 @@ python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
 
-# (Opcional) Habilitar consultas OSINT externas y triaje con Gemini AI
+# (Opcional) Consultas OSINT externas y redacción del resumen ejecutivo vía Gemini API
 export ABUSEIPDB_API_KEY="tu_api_key"
 export GEMINI_API_KEY="tu_api_key"
 
 # Modo interactivo (sudo -E conserva ABUSEIPDB_API_KEY y habilita lectura de logs/UFW)
 sudo -E venv/bin/python3 src/main.py
 
-# Generar métricas estimadas MTTD/MTTR y briefing ejecutivo SOC L1
+# Generar métricas estimadas MTTD/MTTR y briefing ejecutivo SOC L1 (funciona sin API key)
 venv/bin/python3 src/blue_ai_analyst.py
 ```
 
@@ -113,7 +114,7 @@ responder:
 * `src/responder.py` — verificación de `allowlist`, modo simulación y bloqueo prioritario (`ufw insert 1 deny`).
 * `src/incident_logger.py` — persistencia dual en SQLite (`logs/incidents.db`) y JSON (`logs/incidents.json`) con deduplicación por sesión.
 * `src/report_generator.py` — generación automática de reportes SOC L1 en Markdown (`reports/INC-YYYY-NNN.md`).
-* `src/blue_ai_analyst.py` — módulo independiente (bajo demanda) que lee `logs/incidents.db`, calcula tasa de contención, estima KPIs operativos (**MTTD / MTTR**) y genera triaje ejecutivo con Gemini API o motor local (`reports/SOC-EXECUTIVE-BRIEF.md`).
+* `src/blue_ai_analyst.py` — módulo independiente (bajo demanda) que lee `logs/incidents.db`, calcula tasa de contención, estima KPIs operativos (**MTTD / MTTR**) y genera el resumen ejecutivo en `reports/SOC-EXECUTIVE-BRIEF.md`. Por defecto usa reglas locales deterministas; solo llama a Gemini API para redactar ese texto si existe `GEMINI_API_KEY`.
 * `src/main.py` — dashboard interactivo en vivo con `rich.live`.
 * `src/daemon.py` — ejecución desatendida en segundo plano gestionada por `systemd`.
 * `config/config.yaml` — umbrales de detección, rutas de logs, intervalos y `allowlist`.
@@ -121,13 +122,15 @@ responder:
 ### Evidencias Reales de Laboratorio
 
 <details>
-<summary>Ver capturas reales de validación (Dashboard, Analista IA, SQLite y systemd)</summary>
+<summary>Ver capturas reales de validación (Dashboard, Analista SOC, SQLite y systemd)</summary>
 
 #### 1. Dashboard en vivo (IT Health + MITRE T1110 / T1046 / T1078 / T1136 + OSINT + UFW)
 ![Dashboard en vivo](assets/dashboard-live.png)
 
 #### 2. Analista SOC L1 + Métricas MTTD / MTTR (`src/blue_ai_analyst.py`)
-![Analista SOC IA y métricas MTTD MTTR](assets/ai-analyst-brief.png)
+Ejecutado sin API key externa, utilizando el motor local determinista (`Motor Local SOC L1 (Fallback)`).
+
+![Analista SOC L1 y métricas MTTD MTTR](assets/ai-analyst-brief.png)
 
 #### 3. Persistencia de incidentes en SQLite (`logs/incidents.db`)
 ![Evidencia SQLite](assets/sqlite-evidence.png)
@@ -150,11 +153,12 @@ responder:
 
 ### Decisiones de Ingeniería
 
+* **Núcleo de detección y contención 100% determinista (sin IA):** `it_health.py`, `soc_detector.py`, `osint_enrichment.py`, `responder.py`, `incident_logger.py` y `report_generator.py` operan íntegramente con expresiones regulares, umbrales configurables, consultas locales y reglas de firewall. No dependen de ningún modelo de IA para clasificar incidentes ni decidir bloqueos.
 * **Reglas prioritarias en UFW (`insert 1`):** los bloqueos se inyectan en la posición `1` del firewall para garantizar que el `DENY` se evalúe antes que cualquier regla `ALLOW` existente (como el puerto `22/tcp`).
-* **Analista desacoplado (`blue_ai_analyst.py`):** se ejecuta bajo demanda leyendo directamente `logs/incidents.db` en lugar de correr dentro del ciclo en vivo de `main.py` o `daemon.py`. Así la detección y el bloqueo en `UFW` no quedan expuestos a latencias, *rate limits* o caídas de la API de Gemini.
+* **Analista desacoplado (`blue_ai_analyst.py`):** se ejecuta bajo demanda leyendo directamente `logs/incidents.db` en lugar de correr dentro del ciclo en vivo de `main.py` o `daemon.py`. Así la detección y el bloqueo en `UFW` no quedan expuestos a latencias, *rate limits* o caídas de servicios externos.
+* **Triaje local por defecto (Gemini API estrictamente opcional):** en `src/blue_ai_analyst.py`, `GEMINI_API_KEY` solo reemplaza la redacción de las 4–5 líneas del resumen ejecutivo usando los KPIs ya calculados en `SQLite`. Si no hay clave o conectividad (redes *air-gapped*), el motor determinista local cubre el ciclo completo — y es el modo con el que se generaron las evidencias publicadas (`Motor Local SOC L1 (Fallback)`).
 * **Persistencia dual (SQLite + JSON):** SQLite (`logs/incidents.db`) permite consultas rápidas y cálculo de KPIs operativos, mientras que JSON (`logs/incidents.json`) facilita la exportación o ingesta futura en un SIEM externo.
-* **Resiliencia en el triaje (`Fallback` local):** `src/blue_ai_analyst.py` usa la API de Gemini cuando hay conectividad y clave configurada, pero cuenta con un motor determinista local para que el analista nunca quede ciego en redes aisladas (*air-gapped*).
-* **Cero dependencias pesadas en red:** las consultas a AbuseIPDB y Gemini se realizan con `urllib` de la biblioteca estándar de Python para mantener el agente liviano.
+* **Cero dependencias pesadas en red:** las consultas opcionales a AbuseIPDB y Gemini se realizan con `urllib` de la biblioteca estándar de Python para mantener el agente liviano.
 
 ### Runbook de Operación SOC
 
@@ -196,10 +200,10 @@ sudo ufw delete deny from <IP_A_DESBLOQUEAR>
 * [x] Generación automática de reportes SOC L1 en Markdown (`reports/INC-YYYY-NNN.md`).
 * [x] Despliegue en segundo plano como servicio `systemd` (`src/daemon.py`).
 
-**Fase 4 — Reglas Host-Based, Triaje IA y Notificaciones (Core completado; Webhooks diferidos)**
+**Fase 4 — Reglas Host-Based, Triaje Ejecutivo y Notificaciones (Core completado; Webhooks diferidos)**
 * [x] Integración de OSINT y reportes automáticos dentro de `src/daemon.py`.
 * [x] Nuevas detecciones host-based: `T1136` (creación de usuarios) y `T1078` (accesos SSH exitosos fuera de `allowlist`).
-* [x] Analista SOC L1 independiente (`blue_ai_analyst.py`) con estimación operativa de **MTTD** / **MTTR** (`reports/SOC-EXECUTIVE-BRIEF.md`).
+* [x] Analista SOC L1 independiente (`blue_ai_analyst.py`) con estimación operativa de **MTTD** / **MTTR** y triaje local determinista (resumen vía Gemini API opcional) (`reports/SOC-EXECUTIVE-BRIEF.md`).
 * [ ] Alertas en tiempo real vía Webhook (Discord / Telegram) al aplicar bloqueos UFW — *(fuera del alcance actual de `v1.4`; ver [Limitaciones](#limitaciones))*.
 
 ---
