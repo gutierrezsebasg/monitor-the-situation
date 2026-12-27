@@ -1,0 +1,23 @@
+# SOC L1 Executive Brief — Monitor The Situation
+
+**Generado:** 2026-12-27 UTC  
+**Motor de Análisis:** Motor Local SOC L1 (Fallback)
+
+## Métricas Clave (KPIs SOC)
+| Métrica | Valor |
+| :--- | :--- |
+| Total de Incidentes | 24 |
+| IPs Únicas Detectadas | 2 |
+| Bloqueos Automáticos (UFW) | 22 |
+| Tasa de Contención | 91.7% |
+| **MTTD** (Tiempo Medio de Detección) | **2.5s** |
+| **MTTR** (Tiempo Medio de Respuesta) | **0.5s** |
+
+## Técnicas MITRE ATT&CK Detectadas
+- **T1110 - Brute Force** (SSH)
+- **T1046 - Network Service Discovery** (Port Scan)
+- **T1078 - Valid Accounts** (SSH fuera de allowlist)
+- **T1136 - Create Account (`test_soc_user`)**
+
+## Triaje y Recomendación
+Nivel de Riesgo: CRÍTICO. Se procesaron 24 incidentes desde 2 IP(s) única(s), con una tasa de contención automática del 91.7%. Se detectó creación de cuentas locales (T1136). Auditar `/etc/passwd` y revocar usuarios no autorizados. Se registraron accesos SSH exitosos fuera de allowlist (T1078). Rotar llaves SSH y revisar sesiones activas. Actividad de fuerza bruta SSH (T1110) contenida automáticamente. Confirmar `PasswordAuthentication no` en `sshd`. Escaneo de puertos detectado (T1046). Verificar que UFW mantenga solo los puertos estrictamente necesarios.
